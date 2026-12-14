@@ -1,544 +1,690 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>M.I.A. Environmental Intel</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>🌊</text></svg>"/>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='28' font-size='28'>🌊</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
+:root{
+  --bg:#07080f; --panel:#0e1019; --panel2:#141726; --line:#262a40;
+  --text:#eceefa; --soft:#bfc3dc; --label:#969bb9;
+  --cyan:#19d3ff; --pink:#ff3d7f; --amber:#ffc857; --green:#3ddc97;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body,#root{min-height:100vh}
-body{background:#080810;font-family:'JetBrains Mono','SF Mono','Fira Code',monospace;color:#d0d0e0;-webkit-font-smoothing:antialiased}
-@keyframes dot-pulse{0%,100%{opacity:1}50%{opacity:.35}}
-::-webkit-scrollbar{width:3px}
-::-webkit-scrollbar-track{background:#080810}
-::-webkit-scrollbar-thumb{background:#00d4ff33;border-radius:2px}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+h1{font-family:var(--mono);font-weight:800;font-size:20px;letter-spacing:.14em;line-height:1.25;color:var(--pink)}
+h1 span{color:var(--cyan)}
+h2{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+h2::before{content:"";display:inline-block;width:14px;height:1px;background:var(--pink);vertical-align:middle;margin-right:8px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--label);text-transform:uppercase;margin-bottom:4px}
+.sub{font-size:12px;color:var(--label)}
+.bar{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.tag{font-size:13px;color:var(--soft);margin-top:6px;max-width:60ch}
+.clock{text-align:right;font-family:var(--mono)}
+#clock{font-size:22px;font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums}
+.feeds{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 0 16px;font-family:var(--mono);font-size:11px;color:var(--label)}
+.feed{display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:14px}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.alert{border:1px solid var(--pink);background:rgba(255,61,127,.09);border-radius:8px;padding:14px 16px;margin-bottom:14px}
+.alert .at{font-family:var(--mono);font-weight:800;font-size:13px;letter-spacing:.2em;color:var(--pink);margin-bottom:6px}
+.alert p{font-size:14px;color:var(--text);margin-top:4px}
+.alert b{color:var(--pink)}
+.stable{display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(61,220,151,.08);border:1px solid rgba(61,220,151,.3);border-radius:8px;margin-bottom:14px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--green)}
+.verdict{border:1px solid var(--line);border-left-width:4px;border-radius:8px;background:var(--panel);padding:18px 20px;margin-bottom:14px}
+.verdict .k{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--label);text-transform:uppercase}
+.verdict .lvl{font-family:var(--mono);font-weight:800;font-size:30px;letter-spacing:.04em;line-height:1.2;margin:2px 0 8px}
+.verdict p{font-size:16px;color:var(--text);max-width:70ch}
+.verdict p+p{margin-top:4px;color:var(--soft);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--panel2);border-radius:6px;padding:10px 12px}
+.stat .k{font-size:12px;color:var(--label)}
+.stat .v{font-family:var(--mono);font-weight:700;font-size:20px;line-height:1.3}
+.stat .v small{font-size:12px;font-weight:500;color:var(--soft);margin-left:3px}
+.stat .n{font-size:12px;color:var(--soft)}
+.meter{height:6px;border-radius:3px;background:#0a0c14;border:1px solid var(--line);margin:6px 0 2px;overflow:hidden}
+.meter i{display:block;height:100%}
+#chart svg,#trend svg{display:block;width:100%}
+#chart text,#trend text{font-family:var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--soft);margin-top:10px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.big{font-family:var(--mono);font-weight:800;font-size:48px;line-height:1.1}
+.big small{font-size:18px;color:var(--soft);font-weight:500}
+.rows{margin-top:12px;border-top:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row span:first-child{color:var(--label)}
+.row span:last-child{font-family:var(--mono);font-weight:500;text-align:right}
+.arrow{display:inline-block;color:var(--cyan);margin-right:6px;vertical-align:-1px}
+#radar img{width:100%;border-radius:6px;display:block;background:var(--panel2);min-height:160px}
+.empty{padding:28px 12px;text-align:center;color:var(--label);font-size:14px;background:var(--panel2);border-radius:6px}
+.fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.day{background:var(--panel2);border-radius:6px;padding:12px}
+.day .n{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--cyan);text-transform:uppercase}
+.day .t{font-family:var(--mono);font-weight:700;font-size:26px;line-height:1.3}
+.day .d{font-size:13px;color:var(--soft)}
+.day .r{font-family:var(--mono);font-size:12px;margin-top:4px}
+.trop-lvl{font-family:var(--mono);font-weight:800;font-size:24px;letter-spacing:.06em;line-height:1.2}
+.quote{border-left:2px solid var(--line);padding-left:12px;color:var(--soft);font-size:13px;line-height:1.6;margin-top:12px}
+.sun-track{position:relative;height:30px;background:var(--bg);border:1px solid var(--line);border-radius:15px;overflow:hidden;margin:6px 0 14px}
+.sun-track i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(255,200,87,.32),rgba(255,200,87,.14))}
+.sun-track b{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--amber);transform:translate(-50%,-50%);box-shadow:0 0 14px rgba(255,200,87,.7)}
+.sun-track em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--soft)}
+.sun-row{display:flex;justify-content:space-between;gap:10px}
+.sun-row div{font-size:12px;color:var(--label)}
+.sun-row strong{display:block;font-family:var(--mono);font-size:16px;color:var(--text);font-weight:700}
+footer{text-align:center;padding-top:10px}
+.btn{display:inline-block;font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);text-decoration:none;border:1px solid var(--cyan);border-radius:6px;padding:14px 26px;transition:background .2s}
+.btn:hover,.btn:focus{background:rgba(25,211,255,.12)}
+footer p{margin-top:14px}
+@media(max-width:720px){
+  h1{font-size:16px;letter-spacing:.1em}
+  .bar{align-items:flex-start}.clock{text-align:left}
+  .stats{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:1fr}
+  .verdict .lvl{font-size:24px}
+  .big{font-size:40px}
+  .panel{padding:14px}
+}
 </style>
 </head>
 <body>
-<div id="root"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<div class="wrap">
+  <header class="bar">
+    <div>
+      <div class="eyebrow">Miami Intelligence Aggregator · Data Sheet 02</div>
+      <h1>M.I.A. <span>ENVIRONMENTAL INTEL</span></h1>
+      <p class="tag">Rising tides and urban rain, watched across Miami-Dade so flooding is flagged before it hits the grid.</p>
+    </div>
+    <div class="clock"><div id="clock">--:--:--</div><div id="date" class="sub"></div></div>
+  </header>
+  <div id="feeds" class="feeds"></div>
+  <div id="alerts"></div>
+  <section id="verdict" class="verdict"></section>
+  <section class="panel">
+    <div class="phead"><h2>Tide and rain timeline</h2><span class="sub" id="tl-src"></span></div>
+    <div id="tl-stats" class="stats"></div>
+    <div id="chart"></div>
+    <div class="legend">
+      <span><i style="border-color:#eceefa"></i>Observed water level</span>
+      <span><i style="border-color:#19d3ff"></i>Predicted tide</span>
+      <span><i style="border-color:#ff3d7f;border-top-style:dashed"></i>Flood threshold</span>
+      <span>Bars: hourly chance of rain</span>
+    </div>
+  </section>
+  <div class="two">
+    <section class="panel" id="cond"></section>
+    <section class="panel"><div class="phead"><h2>Radar</h2><span class="sub">NWS Miami (KAMX) loop</span></div><div id="radar"></div></section>
+  </div>
+  <section class="panel" id="trop"></section>
+  <div class="two">
+    <section class="panel" id="trend"></section>
+    <section class="panel" id="sun"></section>
+  </div>
+  <section class="panel"><div class="phead"><h2>Forecast</h2><span class="sub">National Weather Service, Downtown Miami</span></div><div id="fc" class="fc"></div></section>
+  <footer>
+    <a class="btn" id="ret" href="#">Close file / Return to station</a>
+    <p class="sub" id="foot"></p>
+  </footer>
+</div>
+
 <script>
-const e=React.createElement,{useState,useEffect,useCallback}=React;
-
-const P={
-  bg:"#080810",panel:"#0e0e18",border:"#222236",
-  cyan:"#00d4ff",cyanSoft:"#66e0ff",pink:"#ff3070",pinkSoft:"#ff6090",
-  green:"#2eec8a",amber:"#ffcc44",white:"#f2f2fa",
-  text:"#d0d0e0",textSoft:"#a8a8c0",label:"#8888a4",dim:"#5c5c78"
+/* ---------- CONFIG ---------- */
+var CFG = {
+  returnUrl: "",                  // set to the aggregator's address; blank = browser back button
+  lat: 25.7743, lon: -80.1937,    // Downtown Miami (forecast, alerts, daylight)
+  obsStation: "KMIA",             // Miami Intl Airport observations
+  tideStation: "8723214",         // NOAA Virginia Key, Biscayne Bay (live gauge)
+  tideName: "Virginia Key, Biscayne Bay",
+  radar: "https://radar.weather.gov/ridge/standard/KAMX_loop.gif",
+  tz: "America/New_York",
+  refreshMs: 5 * 60 * 1000,
+  // Used only if NOAA's live threshold lookup fails. NOAA Technical Report 92
+  // lists this gauge's high tide flooding level as 0.52 m (1.71 ft) above MHHW;
+  // MHHW is 2.24 ft above MLLW at this station, so 2.24 + 1.71 = 3.95 ft MLLW.
+  fallbackThresholdFt: 3.95
 };
-const FONT="'JetBrains Mono','SF Mono','Fira Code',monospace";
-const FLOOD=3.2;
+var NWS = "https://api.weather.gov";
+var COOPS = "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter";
+var MDAPI = "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/";
 
-function todayAt(h,m){const d=new Date();d.setHours(h,m,0,0);return d.toISOString()}
-const FALLBACK={
-  temp:82,feelsLike:87,humidity:74,dewpoint:73,pressure:1015.2,pressureIn:"29.98",
-  wind:12,gust:18,windDir:135,visibility:10.0,heatIdx:87,desc:"Partly Cloudy",waterLevel:1.47,
-  hilo:[
-    {t:todayAt(6,12),v:"2.81",type:"H"},{t:todayAt(12,38),v:"0.14",type:"L"},
-    {t:todayAt(18,45),v:"2.64",type:"H"},{t:todayAt(23,55),v:"0.42",type:"L"}
-  ],
-  hourly:Array.from({length:25},(_,i)=>({t:todayAt(i,0),v:String((1.5+1.3*Math.sin((i-3)*Math.PI/6.2)).toFixed(2))})),
-  forecast:[
-    {name:"Tonight",temp:78,unit:"F",short:"Partly Cloudy",wind:"SE 10 mph",precip:20},
-    {name:"Thursday",temp:86,unit:"F",short:"Scattered Showers",wind:"SE 12 mph",precip:40},
-    {name:"Thu Night",temp:77,unit:"F",short:"Mostly Cloudy",wind:"E 8 mph",precip:25},
-    {name:"Friday",temp:88,unit:"F",short:"Sunny",wind:"SE 10 mph",precip:10},
-    {name:"Fri Night",temp:76,unit:"F",short:"Clear",wind:"E 6 mph",precip:5},
-    {name:"Saturday",temp:89,unit:"F",short:"Mostly Sunny",wind:"S 8 mph",precip:15}
-  ]
-};
-const dirLabel=d=>["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(d/22.5)%16];
+/* ---------- HELPERS ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function num(v){ return (v === null || v === undefined || v === "" || isNaN(Number(v))) ? null : Number(v); }
+function fmtTime(d){ return new Date(d).toLocaleTimeString("en-US",{timeZone:CFG.tz,hour:"numeric",minute:"2-digit"}); }
+function fmtDay(d){ return new Date(d).toLocaleDateString("en-US",{timeZone:CFG.tz,weekday:"short"}); }
+function etHour(d){ return Number(new Intl.DateTimeFormat("en-US",{timeZone:CFG.tz,hour:"numeric",hourCycle:"h23"}).format(new Date(d))); }
+function rel(ms){ var m = Math.round(Math.abs(ms)/60000), h = Math.floor(m/60); return h ? h+"h "+(m%60)+"m" : m+"m"; }
+function ago(ms){ var h = Math.round(ms/3600000); return h < 48 ? h+" hours" : Math.round(h/24)+" days"; }
+function compass(deg){ return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(deg/22.5)%16]; }
+function cToF(c){ return c == null ? null : Math.round(c*9/5+32); }
+function kmhToMph(k){ return k == null ? null : Math.round(k*0.621371); }
+function ft(v, d){ return v == null ? "n/a" : v.toFixed(d == null ? 2 : d); }
+function coopsDate(ms){ var d = new Date(ms); function p(n){ return String(n).padStart(2,"0"); }
+  return d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+"%20"+p(d.getUTCHours())+":00"; }
+function parseCoops(t){ return Date.parse(t.replace(" ","T")+":00Z"); }
+function clock12(min){ var h = Math.floor(min/60)%24, m = Math.round(min%60); if(m === 60){ m = 0; h = (h+1)%24; }
+  return (h%12 || 12)+":"+String(m).padStart(2,"0")+" "+(h >= 12 ? "PM" : "AM"); }
 
-function sunCalc(date){
-  const lat=25.7617,lng=-80.1918,toRad=d=>d*Math.PI/180,toDeg=r=>r*180/Math.PI;
-  const doy=Math.floor((date-new Date(date.getFullYear(),0,0))/86400000);
-  const g=(2*Math.PI/365)*(doy-1);
-  const eq=229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
-  const dec=0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
-  const ha=toDeg(Math.acos(Math.max(-1,Math.min(1,-Math.tan(toRad(lat))*Math.tan(dec)))));
-  const off=date.getTimezoneOffset();
-  return{rise:720-4*(lng+ha)-eq-off,set:720-4*(lng-ha)-eq-off};
+function getJSON(url){
+  var ctl = new AbortController(), timer = setTimeout(function(){ ctl.abort(); }, 15000);
+  return fetch(url,{signal:ctl.signal}).then(function(r){
+    clearTimeout(timer);
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.json();
+  }).then(function(j){
+    if(j && j.error) throw new Error(j.error.message || "API error");
+    return j;
+  }, function(e){ clearTimeout(timer); throw e; });
 }
-function fmtMin(m){const h=Math.floor(m/60),mm=Math.round(m%60),ap=h>=12?"PM":"AM",hh=h>12?h-12:h===0?12:h;return hh+":"+String(mm).padStart(2,"0")+" "+ap}
+function save(k,v){ try{ localStorage.setItem("mia-env-"+k, JSON.stringify(v)); }catch(e){} }
+function load(k){ try{ return JSON.parse(localStorage.getItem("mia-env-"+k)); }catch(e){ return null; } }
 
-function useWidth(){
-  const[w,setW]=useState(window.innerWidth);
-  useEffect(()=>{const h=()=>setW(window.innerWidth);window.addEventListener("resize",h);return()=>window.removeEventListener("resize",h)},[]);
-  return w;
-}
+/* ---------- STATE ----------
+   Each feed: {data, at, live}. live=false with data = cached last good reading.
+   Nothing on this page is ever invented: no data means the panel says so. */
+var FEEDS = [
+  ["obs","Weather"],["hourly","Hourly rain"],["daily","Forecast"],
+  ["wl","Tide gauge"],["pred","Tide predictions"],["week","7-day levels"],
+  ["alerts","Alerts"],["trop","Tropical"]
+];
+var S = {};
+var gridUrls = null;
 
-function Dot({color=P.cyan,size=6}){
-  return e("span",{style:{display:"inline-block",width:size,height:size,borderRadius:"50%",background:color,boxShadow:`0 0 ${size+2}px ${color}`,animation:"dot-pulse 2.5s ease-in-out infinite",flexShrink:0}});
-}
-
-function SectionLabel({children}){
-  return e("div",{style:{fontFamily:FONT,fontSize:10,fontWeight:600,color:P.label,letterSpacing:3,textTransform:"uppercase",marginBottom:12,display:"flex",alignItems:"center",gap:8}},
-    e("span",{style:{width:14,height:1,background:P.pink,display:"inline-block",flexShrink:0}}),children);
-}
-
-function MetricBox({label,value,unit,sub,color=P.cyan,large=false,mobile=false}){
-  return e("div",{style:{background:P.panel,border:`1px solid ${P.border}`,borderRadius:6,padding:large?(mobile?"16px":"20px 22px"):(mobile?"12px 14px":"14px 16px"),display:"flex",flexDirection:"column",gap:4}},
-    e("div",{style:{fontFamily:FONT,fontSize:mobile?8:9,color:P.label,letterSpacing:2}},label),
-    e("div",{style:{fontFamily:FONT,fontSize:large?(mobile?26:32):(mobile?18:22),fontWeight:700,color,lineHeight:1,marginTop:2}},
-      value!=null?value:e("span",{style:{opacity:.25}},"—"),
-      unit?e("span",{style:{fontSize:large?(mobile?11:14):(mobile?9:11),color:P.textSoft,fontWeight:400,marginLeft:3}},unit):null),
-    sub?e("div",{style:{fontFamily:FONT,fontSize:mobile?8:9,color:P.textSoft,lineHeight:1.5,marginTop:2}},sub):null);
-}
-
-function TideGauge({level,mobile}){
-  const maxH=5,pct=level!=null?Math.max(0,Math.min(100,(level/maxH)*100)):0;
-  const floodPct=(FLOOD/maxH)*100;
-  const warn=level!=null&&level>=FLOOD*.75,flood=level!=null&&level>=FLOOD;
-  const col=flood?P.pink:warn?P.amber:P.cyan;
-  return e("div",{style:{display:"flex",gap:mobile?12:16,alignItems:"stretch"}},
-    e("div",{style:{position:"relative",width:mobile?32:40,minHeight:mobile?150:180,background:P.bg,borderRadius:4,border:`1px solid ${P.border}`,overflow:"hidden"}},
-      e("div",{style:{position:"absolute",bottom:0,left:0,right:0,height:`${pct}%`,transition:"height 2s cubic-bezier(.25,.46,.45,.94)",background:`linear-gradient(0deg,${col}40,${col}10)`}},
-        e("div",{style:{height:2,background:col,boxShadow:`0 0 8px ${col}`}})),
-      e("div",{style:{position:"absolute",left:0,right:0,bottom:`${floodPct}%`,borderTop:`1px dashed ${P.pink}88`}}),
-      [1,2,3,4].map(v=>e("div",{key:v,style:{position:"absolute",right:4,bottom:`${(v/maxH)*100}%`,transform:"translateY(50%)",fontFamily:FONT,fontSize:7,color:P.label}},v))
-    ),
-    e("div",{style:{flex:1,display:"flex",flexDirection:"column",justifyContent:"center"}},
-      e("div",{style:{fontFamily:FONT,fontSize:mobile?34:44,fontWeight:700,color:col,lineHeight:1}},
-        level!=null?level.toFixed(2):"—.——",
-        e("span",{style:{fontSize:mobile?13:16,color:P.textSoft,fontWeight:400,marginLeft:4}},"ft")),
-      e("div",{style:{fontFamily:FONT,fontSize:mobile?9:10,color:P.textSoft,marginTop:8,lineHeight:1.8}},
-        "Datum MLLW · Flood Stage "+FLOOD+" ft",e("br"),
-        "Station 8723170 — Miami Beach",e("br"),
-        "Status: ",e("span",{style:{color:col,fontWeight:600}},flood?"FLOOD STAGE BREACHED":warn?"ELEVATED":"NOMINAL")),
-      e("div",{style:{display:"flex",gap:2,marginTop:10,flexWrap:"wrap"}},
-        Array.from({length:30}).map((_,i)=>{
-          const on=i<Math.round(pct*.3),c=i>=24?P.pink:i>=18?P.amber:P.cyan;
-          return e("div",{key:i,style:{width:mobile?3:4,height:mobile?10:12,borderRadius:1,background:on?c:`${P.dim}33`}});
-        }))
-    )
-  );
-}
-
-function TideCurve({hourly,hilo}){
-  if(!hourly||hourly.length<3)return null;
-  const vals=hourly.map(h=>parseFloat(h.v)),maxV=Math.max(...vals,FLOOD+.5),minV=Math.min(...vals,0),range=maxV-minV||1;
-  const W=520,H=80;
-  const pts=vals.map((v,i)=>[(i/(vals.length-1))*W,H-((v-minV)/range)*H]);
-  const pathD=pts.map((p,i)=>`${i===0?"M":"L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
-  const areaD=`M0,${H} ${pts.map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")} L${W},${H} Z`;
-  const floodY=H-((FLOOD-minV)/range)*H;
-
-  const svgChildren=[
-    e("defs",{key:"d"},e("linearGradient",{id:"tc-fill",x1:0,y1:0,x2:0,y2:1},
-      e("stop",{offset:"0%",stopColor:P.cyan,stopOpacity:.2}),e("stop",{offset:"100%",stopColor:P.cyan,stopOpacity:0}))),
-    e("line",{key:"fl",x1:0,y1:floodY,x2:W,y2:floodY,stroke:P.pink,strokeWidth:.7,strokeDasharray:"4,3",opacity:.6}),
-    e("text",{key:"flt",x:W-4,y:floodY-3,fill:P.pinkSoft,fontSize:7,fontFamily:FONT,textAnchor:"end",opacity:.8},"FLOOD"),
-    e("path",{key:"a",d:areaD,fill:"url(#tc-fill)"}),
-    e("path",{key:"l",d:pathD,fill:"none",stroke:P.cyan,strokeWidth:1.5})
-  ];
-  if(hilo)hilo.forEach((p,i)=>{
-    const t=new Date(p.t),hr=t.getHours()+t.getMinutes()/60,x=(hr/24)*W,v=parseFloat(p.v),y=H-((v-minV)/range)*H,hi=p.type==="H";
-    svgChildren.push(e("circle",{key:"c"+i,cx:x,cy:y,r:3.5,fill:hi?P.cyan:P.pink}));
-    svgChildren.push(e("text",{key:"t"+i,x,y:y-8,fill:hi?P.cyanSoft:P.pinkSoft,fontSize:8,fontFamily:FONT,textAnchor:"middle",fontWeight:600},v.toFixed(1)+"'"));
+function run(key, fn){
+  return fn().then(function(data){
+    S[key] = {data:data, at:Date.now(), live:true};
+    save(key, {data:data, at:S[key].at});
+  }).catch(function(){
+    var c = load(key);
+    S[key] = c ? {data:c.data, at:c.at, live:false} : {data:null, at:null, live:false};
   });
-
-  return e("div",null,
-    e("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",style:{display:"block"}},svgChildren),
-    e("div",{style:{display:"flex",justifyContent:"space-between",fontFamily:FONT,fontSize:8,color:P.label,marginTop:3}},
-      ["12a","6a","12p","6p","12a"].map((l,i)=>e("span",{key:i},l)))
-  );
 }
 
-function WindPanel({deg,speed,gust,dir,mobile}){
-  const sz=mobile?70:84,cx=sz/2;
-  const cardinals=[["N",cx,7],["E",sz-5,cx+1],["S",cx,sz-4],["W",5,cx+1]];
-  return e("div",{style:{background:P.panel,border:`1px solid ${P.border}`,borderRadius:6,padding:mobile?"14px":"18px 20px",display:"flex",alignItems:"center",gap:mobile?16:24}},
-    e("svg",{viewBox:`0 0 ${sz} ${sz}`,width:sz,height:sz,style:{flexShrink:0}},
-      e("circle",{cx,cy:cx,r:cx-5,fill:"none",stroke:P.border,strokeWidth:.6}),
-      e("circle",{cx,cy:cx,r:cx-16,fill:"none",stroke:P.border,strokeWidth:.4,strokeDasharray:"2,3"}),
-      cardinals.map(([l,x,y])=>e("text",{key:l,x,y,fill:P.textSoft,fontSize:7,fontFamily:FONT,textAnchor:"middle",dominantBaseline:"middle",fontWeight:600},l)),
-      deg!=null?e("g",{transform:`rotate(${deg},${cx},${cx})`},
-        e("line",{x1:cx,y1:cx,x2:cx,y2:12,stroke:P.cyan,strokeWidth:1.8,strokeLinecap:"round"}),
-        e("polygon",{points:`${cx},9 ${cx-3.5},17 ${cx+3.5},17`,fill:P.cyan})):null,
-      e("circle",{cx,cy:cx,r:2.5,fill:P.cyan})
-    ),
-    e("div",{style:{display:"flex",flexDirection:"column",gap:4}},
-      e("div",{style:{fontFamily:FONT,fontSize:8,color:P.label,letterSpacing:2}},"WIND"),
-      e("div",{style:{display:"flex",alignItems:"baseline",gap:5}},
-        e("span",{style:{fontFamily:FONT,fontSize:mobile?24:30,fontWeight:700,color:P.white,lineHeight:1}},speed!=null?speed:"—"),
-        e("span",{style:{fontFamily:FONT,fontSize:11,color:P.textSoft,fontWeight:400}},"mph")),
-      e("div",{style:{display:"flex",alignItems:"center",gap:8,marginTop:2}},
-        dir?e("span",{style:{fontFamily:FONT,fontSize:11,fontWeight:600,color:P.pinkSoft,border:`1px solid ${P.pink}33`,borderRadius:3,padding:"1px 7px"}},dir):null,
-        gust!=null?e("span",{style:{fontFamily:FONT,fontSize:9,color:P.textSoft}},"Gusts ",e("span",{style:{color:gust>25?P.pinkSoft:P.amber,fontWeight:600}},gust+" mph")):null))
-  );
+/* ---------- FETCHERS ---------- */
+function getGrid(){
+  if(gridUrls) return Promise.resolve(gridUrls);
+  return getJSON(NWS+"/points/"+CFG.lat+","+CFG.lon).then(function(j){
+    gridUrls = {daily:j.properties.forecast, hourly:j.properties.forecastHourly};
+    return gridUrls;
+  });
+}
+function fetchObs(){
+  return getJSON(NWS+"/stations/"+CFG.obsStation+"/observations?limit=5").then(function(j){
+    var list = (j.features||[]).map(function(f){ return f.properties; });
+    var cur = list.filter(function(p){ return p.temperature && p.temperature.value != null; })[0];
+    if(!cur) throw new Error("no observation");
+    var ps = list.filter(function(p){ return p.barometricPressure && p.barometricPressure.value != null; });
+    var trend = null;
+    if(ps.length >= 2){
+      var diff = ps[0].barometricPressure.value - ps[ps.length-1].barometricPressure.value;
+      trend = diff > 80 ? "rising" : diff < -80 ? "falling" : "steady";
+    }
+    function val(o){ return o && o.value != null ? o.value : null; }
+    return {
+      time: cur.timestamp, desc: cur.textDescription || "",
+      tempF: cToF(val(cur.temperature)),
+      feelsF: cToF(val(cur.heatIndex) != null ? val(cur.heatIndex) : val(cur.windChill)),
+      dewF: cToF(val(cur.dewpoint)),
+      visMi: val(cur.visibility) != null ? Math.round(val(cur.visibility)/1609.34*10)/10 : null,
+      windMph: kmhToMph(val(cur.windSpeed)), gustMph: kmhToMph(val(cur.windGust)),
+      windDeg: val(cur.windDirection),
+      pressMb: val(cur.barometricPressure) != null ? val(cur.barometricPressure)/100 : null,
+      pressTrend: trend,
+      humidity: val(cur.relativeHumidity) != null ? Math.round(val(cur.relativeHumidity)) : null
+    };
+  });
+}
+function fetchHourly(){
+  return getGrid().then(function(g){ return getJSON(g.hourly); }).then(function(j){
+    return j.properties.periods.slice(0,60).map(function(p){
+      return {t: Date.parse(p.startTime), pop: p.probabilityOfPrecipitation ? (p.probabilityOfPrecipitation.value || 0) : 0};
+    });
+  });
+}
+function fetchDaily(){
+  return getGrid().then(function(g){ return getJSON(g.daily); }).then(function(j){
+    return j.properties.periods.slice(0,6).map(function(p){
+      return {name:p.name, temp:p.temperature, unit:p.temperatureUnit, text:p.shortForecast,
+              pop: p.probabilityOfPrecipitation ? (p.probabilityOfPrecipitation.value || 0) : 0};
+    });
+  });
+}
+function fetchAlerts(){
+  return getJSON(NWS+"/alerts/active?point="+CFG.lat+","+CFG.lon).then(function(j){
+    return (j.features||[]).map(function(f){ return {event:f.properties.event, headline:f.properties.headline, severity:f.properties.severity}; });
+  });
+}
+function coops(q){ return getJSON(COOPS+"?station="+CFG.tideStation+"&datum=MLLW&units=english&time_zone=gmt&format=json&application=MIA_Intel&"+q); }
+function fetchWL(){
+  return coops("product=water_level&range=12").then(function(j){
+    var pts = (j.data||[]).map(function(d){ return {t:parseCoops(d.t), v:num(d.v)}; }).filter(function(d){ return d.v != null; });
+    if(!pts.length) throw new Error("no gauge data");
+    return pts;
+  });
+}
+function fetchWeek(){
+  return coops("product=water_level&interval=h&begin_date="+coopsDate(Date.now()-7*86400000)+"&range=168").then(function(j){
+    var pts = (j.data||[]).map(function(d){ return {t:parseCoops(d.t), v:num(d.v)}; }).filter(function(d){ return d.v != null; });
+    if(pts.length < 72) throw new Error("not enough gauge history");
+    return pts;
+  });
+}
+function fetchPred(){
+  var begin = coopsDate(Date.now() - 6*3600000);
+  return Promise.all([
+    coops("product=predictions&begin_date="+begin+"&range=42"),
+    coops("product=predictions&interval=hilo&begin_date="+begin+"&range=42")
+  ]).then(function(r){
+    var curve = (r[0].predictions||[]).map(function(d){ return {t:parseCoops(d.t), v:num(d.v)}; }).filter(function(d){ return d.v != null; });
+    var hilo = (r[1].predictions||[]).map(function(d){ return {t:parseCoops(d.t), v:num(d.v), type:d.type}; });
+    if(curve.length < 10) throw new Error("no predictions");
+    return {curve:curve, hilo:hilo};
+  });
+}
+/* Flood threshold: NOAA publishes it on station datum, so convert to MLLW. */
+function fetchThreshold(){
+  var c = load("thr");
+  if(c && Date.now() - c.at < 7*86400000) return Promise.resolve(c.data);
+  return Promise.all([
+    getJSON(MDAPI+CFG.tideStation+"/floodlevels.json?units=english"),
+    getJSON(MDAPI+CFG.tideStation+"/datums.json?units=english")
+  ]).then(function(r){
+    var minor = num(r[0].nws_minor) != null ? num(r[0].nws_minor) : num(r[0].nos_minor);
+    var src = num(r[0].nws_minor) != null ? "NWS minor flood stage" : "NOAA minor flood threshold";
+    var mllw = null;
+    (r[1].datums||[]).forEach(function(d){ if(d.name === "MLLW") mllw = num(d.value); });
+    var v = (minor != null && mllw != null) ? minor - mllw : null;
+    if(v == null || v < 2.5 || v > 6.5) throw new Error("threshold out of range");
+    var out = {v: Math.round(v*100)/100, source: src, estimated:false};
+    save("thr",{data:out, at:Date.now()});
+    return out;
+  }).catch(function(){
+    return {v: CFG.fallbackThresholdFt, source: "NOAA high tide flooding level", estimated:true};
+  });
 }
 
-function TropicalRecon({mobile}){
-  const[outlook,setOutlook]=useState(null);
-  const[tropAlerts,setTropAlerts]=useState([]);
-  const[loading,setLoading]=useState(true);
-
-  useEffect(()=>{
-    const hdr={"User-Agent":"(MIA-Intel,contact@mia.dev)"};
-    (async()=>{
-      // Fetch tropical weather outlook
-      try{
-        const r=await fetch("https://api.weather.gov/products?type=TWO&limit=1",{headers:hdr});
-        if(r.ok){const j=await r.json();
-          if(j["@graph"]?.[0]?.["@id"]){
-            const r2=await fetch(j["@graph"][0]["@id"],{headers:hdr});
-            if(r2.ok){const j2=await r2.json();
-              const txt=j2.productText||"";
-              // Parse outlook for key info
-              const hasActive=/Tropical (Storm|Depression|Cyclone|Hurricane)/i.test(txt);
-              const formChance=/formation chance.{0,30}(\d+)\s*percent/i.exec(txt);
-              const disturbances=(txt.match(/\d+\.\s/g)||[]).length;
-              const issuedMatch=/(\d{3,4}\s*(AM|PM)\s*\w+\s+\w+\s+\w+\s+\d+\s+\d{4})/i.exec(txt);
-              setOutlook({hasActive,disturbances,formChance:formChance?parseInt(formChance[1]):null,issued:issuedMatch?issuedMatch[1]:null,raw:txt.slice(0,600)})}}}}catch(e){}
-
-      // Fetch tropical-related alerts for FL
-      try{
-        const r=await fetch("https://api.weather.gov/alerts/active?area=FL",{headers:hdr});
-        if(r.ok){const j=await r.json();
-          const trop=(j.features||[]).filter(f=>{
-            const ev=(f.properties?.event||"").toLowerCase();
-            return ev.includes("hurricane")||ev.includes("tropical")||ev.includes("storm surge");
-          }).map(f=>({event:f.properties?.event,headline:f.properties?.headline,severity:f.properties?.severity}));
-          setTropAlerts(trop)}}catch(e){}
-
-      setLoading(false);
-    })();
-  },[]);
-
-  const now=new Date(),month=now.getMonth();
-  const inSeason=month>=5&&month<=10; // June-November
-  const hasThreats=tropAlerts.length>0;
-  const threatLevel=hasThreats?"ACTIVE":outlook?.hasActive?"TRACKING":outlook?.disturbances>0?"MONITORING":"ALL CLEAR";
-  const threatCol=hasThreats?P.pink:outlook?.hasActive?P.pinkSoft:outlook?.disturbances>0?P.amber:P.green;
-
-  return e("div",{style:{background:P.panel,border:`1px solid ${P.border}`,borderRadius:6,padding:mobile?"16px 14px":"20px 22px"}},
-    e(SectionLabel,null,"Tropical Recon"),
-
-    // Status bar
-    e("div",{style:{display:"flex",alignItems:"center",gap:10,marginBottom:14}},
-      e(Dot,{color:threatCol,size:7}),
-      e("span",{style:{fontFamily:FONT,fontSize:mobile?12:14,fontWeight:700,color:threatCol,letterSpacing:2}},threatLevel),
-      e("span",{style:{fontFamily:FONT,fontSize:9,color:P.textSoft}},inSeason?"HURRICANE SEASON ACTIVE":"OFF-SEASON")),
-
-    // Threat indicators
-    e("div",{style:{display:"grid",gridTemplateColumns:mobile?"1fr 1fr":"repeat(4,1fr)",gap:mobile?6:8,marginBottom:14}},
-      e("div",{style:{background:P.bg,border:`1px solid ${P.border}`,borderRadius:4,padding:mobile?"8px":"10px 12px",textAlign:"center"}},
-        e("div",{style:{fontFamily:FONT,fontSize:7,color:P.label,letterSpacing:1.5}},"BASIN STATUS"),
-        e("div",{style:{fontFamily:FONT,fontSize:mobile?12:14,fontWeight:700,color:threatCol,marginTop:4}},hasThreats?"THREAT":outlook?.hasActive?"ACTIVE":"QUIET")),
-      e("div",{style:{background:P.bg,border:`1px solid ${P.border}`,borderRadius:4,padding:mobile?"8px":"10px 12px",textAlign:"center"}},
-        e("div",{style:{fontFamily:FONT,fontSize:7,color:P.label,letterSpacing:1.5}},"DISTURBANCES"),
-        e("div",{style:{fontFamily:FONT,fontSize:mobile?12:14,fontWeight:700,color:outlook?.disturbances>0?P.amber:P.cyanSoft,marginTop:4}},outlook?.disturbances||0)),
-      e("div",{style:{background:P.bg,border:`1px solid ${P.border}`,borderRadius:4,padding:mobile?"8px":"10px 12px",textAlign:"center"}},
-        e("div",{style:{fontFamily:FONT,fontSize:7,color:P.label,letterSpacing:1.5}},"FL ALERTS"),
-        e("div",{style:{fontFamily:FONT,fontSize:mobile?12:14,fontWeight:700,color:tropAlerts.length>0?P.pink:P.green,marginTop:4}},tropAlerts.length)),
-      e("div",{style:{background:P.bg,border:`1px solid ${P.border}`,borderRadius:4,padding:mobile?"8px":"10px 12px",textAlign:"center"}},
-        e("div",{style:{fontFamily:FONT,fontSize:7,color:P.label,letterSpacing:1.5}},"SEASON"),
-        e("div",{style:{fontFamily:FONT,fontSize:mobile?12:14,fontWeight:700,color:inSeason?P.amber:P.cyanSoft,marginTop:4}},inSeason?"JUN-NOV":"OFF"))),
-
-    // Active alerts
-    tropAlerts.length>0?e("div",{style:{background:`${P.pink}08`,border:`1px solid ${P.pink}33`,borderRadius:4,padding:"12px 14px",marginBottom:12}},
-      tropAlerts.slice(0,3).map((a,i)=>e("div",{key:i,style:{fontFamily:FONT,fontSize:mobile?9:10,color:P.text,lineHeight:1.6,borderLeft:`2px solid ${P.pink}66`,paddingLeft:10,marginTop:i?8:0}},
-        e("span",{style:{color:P.pinkSoft,fontWeight:700}},a.event),
-        a.headline?" — "+a.headline:null))):null,
-
-    // Outlook text
-    loading?e("div",{style:{fontFamily:FONT,fontSize:9,color:P.textSoft,fontStyle:"italic"}},"Fetching NHC outlook..."):
-    outlook?e("div",{style:{fontFamily:FONT,fontSize:mobile?8:9,color:P.textSoft,lineHeight:1.7,borderLeft:`2px solid ${P.border}`,paddingLeft:12,maxHeight:80,overflow:"hidden"}},
-      outlook.issued?e("div",{style:{fontSize:8,color:P.label,letterSpacing:1,marginBottom:6}},"NHC OUTLOOK · "+outlook.issued):null,
-      outlook.raw.replace(/\n{2,}/g,"\n").slice(0,300)+(outlook.raw.length>300?"...":"")):
-    e("div",{style:{fontFamily:FONT,fontSize:9,color:P.textSoft}},"No outlook data available"),
-
-    e("div",{style:{fontFamily:FONT,fontSize:7,color:P.label,letterSpacing:1.5,marginTop:12,textAlign:"right"}},"SOURCE: NOAA NHC · NWS")
-  );
+/* Tropical: NHC outlook text plus tropical alerts anywhere in Florida. */
+function parseTWO(raw){
+  var t = raw.replace(/\r/g,"");
+  var pcts = [], re = /through (?:7|seven) days[^0-9]{0,40}?(\d+)\s*percent/gi, m;
+  while((m = re.exec(t))) pcts.push(Number(m[1]));
+  var none = t.match(/Tropical (?:cyclone )?formation is not expected[^.]*\./i);
+  var first = t.match(/^\s*1\.\s+[\s\S]{0,360}/m);
+  return {
+    none: !!none,
+    areas: (t.match(/^\s*\d+\.\s+\S/gm) || []).length,
+    maxPct: pcts.length ? Math.max.apply(null, pcts) : null,
+    advisories: /issuing (public )?advisories/i.test(t) || /\b(Tropical Storm|Tropical Depression|Subtropical Storm|Hurricane) (?!Season|Center|Hunter)[A-Z][a-z]+/.test(t),
+    excerpt: none ? none[0] : (first ? first[0].replace(/\s+/g," ").trim() : "")
+  };
+}
+function pickTWO(list, i){
+  if(i >= list.length) return Promise.resolve(null);
+  return getJSON(list[i]["@id"]).then(function(d){
+    var text = d.productText || "";
+    if(/north atlantic/i.test(text)){
+      var o = parseTWO(text);
+      o.issued = Date.parse(d.issuanceTime || list[i].issuanceTime);
+      return o;
+    }
+    return pickTWO(list, i+1);
+  }, function(){ return pickTWO(list, i+1); });
+}
+function fetchTrop(){
+  var out = {outlook:null, alerts:null};
+  var p1 = getJSON(NWS+"/products?type=TWO&limit=10").then(function(j){
+    var list = (j["@graph"] || []).filter(function(p){ return p.issuingOffice === "KNHC" || p.productCode === "TWOAT"; });
+    list.sort(function(a,b){ return (b.productCode === "TWOAT") - (a.productCode === "TWOAT"); });
+    return pickTWO(list.slice(0,6), 0);
+  }).then(function(o){ out.outlook = o; }).catch(function(){});
+  var p2 = getJSON(NWS+"/alerts/active?area=FL").then(function(j){
+    out.alerts = (j.features||[]).filter(function(f){
+      return /hurricane|tropical|storm surge/i.test(f.properties.event || "");
+    }).map(function(f){ return {event:f.properties.event, headline:f.properties.headline}; });
+  }).catch(function(){});
+  return Promise.all([p1,p2]).then(function(){
+    if(!out.outlook && !out.alerts) throw new Error("tropical feeds down");
+    return out;
+  });
 }
 
-function ForecastRow({items,mobile}){
-  if(!items||!items.length)return null;
-  const cols=mobile?3:Math.min(items.length,6);
-  return e("div",{style:{display:"grid",gridTemplateColumns:`repeat(${cols},1fr)`,gap:mobile?6:8}},
-    items.slice(0,6).map((p,i)=>e("div",{key:i,style:{background:P.panel,border:`1px solid ${P.border}`,borderRadius:6,padding:mobile?"10px 8px":"14px 10px",textAlign:"center"}},
-      e("div",{style:{fontFamily:FONT,fontSize:mobile?7:8,color:P.cyanSoft,letterSpacing:1.5,fontWeight:600,marginBottom:6}},(p.name||"").toUpperCase().slice(0,mobile?8:10)),
-      e("div",{style:{fontFamily:FONT,fontSize:mobile?22:28,fontWeight:700,color:P.white,lineHeight:1}},p.temp,e("span",{style:{fontSize:mobile?9:11,color:P.textSoft}},"°"+p.unit)),
-      e("div",{style:{fontFamily:FONT,fontSize:mobile?7:8,color:P.text,marginTop:6,lineHeight:1.4}},(p.short||"").slice(0,mobile?14:20)),
-      p.precip>0?e("div",{style:{fontFamily:FONT,fontSize:mobile?8:9,fontWeight:600,marginTop:4,color:p.precip>50?P.pinkSoft:p.precip>25?P.amber:P.cyanSoft}},p.precip+"% rain"):null,
-      !mobile&&p.wind?e("div",{style:{fontFamily:FONT,fontSize:7,color:P.label,marginTop:4}},p.wind):null
-    ))
-  );
+/* ---------- DERIVED ---------- */
+function interp(curve, t){
+  for(var i=1;i<curve.length;i++){
+    if(curve[i].t >= t){
+      var a = curve[i-1], b = curve[i];
+      if(t < a.t) return null;
+      return a.v + (b.v-a.v) * ((t-a.t)/(b.t-a.t));
+    }
+  }
+  return null;
+}
+function derive(now){
+  var wl = S.wl && S.wl.data, pred = S.pred && S.pred.data, hourly = S.hourly && S.hourly.data;
+  var D = {thr: S.thr, now: now};
+  if(wl && wl.length){
+    var last = wl[wl.length-1];
+    // A gauge reading older than 90 minutes is not "now"
+    if(now - last.t < 90*60000){
+      D.obs = last;
+      var prev = null;
+      for(var i=wl.length-1;i>=0;i--){ if(last.t - wl[i].t >= 30*60000){ prev = wl[i]; break; } }
+      if(prev){ var dv = last.v - prev.v; D.trend = dv > 0.03 ? "rising" : dv < -0.03 ? "falling" : "steady"; }
+    }
+  }
+  if(pred){
+    D.predNow = interp(pred.curve, now);
+    if(D.obs){ var p = interp(pred.curve, D.obs.t); if(p != null) D.surge = D.obs.v - p; }
+    D.nextHigh = pred.hilo.filter(function(h){ return h.type === "H" && h.t > now; })[0] || null;
+  }
+  if(D.nextHigh && hourly){
+    var pops = hourly.filter(function(h){ return Math.abs(h.t + 1800000 - D.nextHigh.t) <= 2.5*3600000; }).map(function(h){ return h.pop; });
+    if(pops.length) D.popAtHigh = Math.max.apply(null, pops);
+  }
+  if(hourly){
+    var soon = hourly.filter(function(h){ return h.t + 3600000 > now && h.t <= now + 6*3600000; }).map(function(h){ return h.pop; });
+    if(soon.length) D.pop6 = Math.max.apply(null, soon);
+  }
+  if(D.nextHigh && D.thr){
+    var adj = (D.surge != null && Math.abs(D.surge) >= 0.1) ? D.surge : 0;
+    D.expected = D.nextHigh.v + adj;
+    D.adjusted = adj !== 0;
+    D.margin = D.thr.v - D.expected;
+  }
+  var floodAlert = ((S.alerts && S.alerts.data) || []).some(function(a){ return /flood|surge|hurricane|tropical storm/i.test(a.event || ""); });
+  if(D.obs && D.thr && D.obs.v >= D.thr.v) D.level = "FLOODING NOW";
+  else if(D.margin == null) D.level = floodAlert ? "WATCH" : null;
+  else if(D.margin <= 0) D.level = "FLOOD LIKELY";
+  else if(D.margin < 0.5 || floodAlert || (D.margin < 1 && (D.popAtHigh||0) >= 60)) D.level = "WATCH";
+  else D.level = "LOW";
+  D.floodAlert = floodAlert;
+  return D;
 }
 
-function AlertBanner({alerts}){
-  if(!alerts||!alerts.length)return null;
-  return e("div",{style:{background:`${P.pink}0c`,border:`1px solid ${P.pink}44`,borderRadius:6,padding:"14px 16px",marginBottom:16}},
-    e("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:8}},
-      e(Dot,{color:P.pink,size:7}),
-      e("span",{style:{fontFamily:FONT,fontSize:11,fontWeight:700,color:P.pinkSoft,letterSpacing:3}},"RED ALERT")),
-    alerts.map((a,i)=>e("div",{key:i,style:{fontFamily:FONT,fontSize:10,color:P.text,lineHeight:1.6,borderLeft:`2px solid ${P.pink}44`,paddingLeft:12,marginTop:i?6:0}},
-      e("span",{style:{color:P.pinkSoft,fontWeight:600}},a.event)," — ",a.headline))
-  );
+/* ---------- DAYLIGHT (computed for Miami, whatever the viewer's time zone) ---------- */
+function miamiNow(now){
+  var p = {};
+  new Intl.DateTimeFormat("en-US",{timeZone:CFG.tz,year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",hourCycle:"h23"})
+    .formatToParts(new Date(now)).forEach(function(x){ p[x.type] = Number(x.value); });
+  var asUTC = Date.UTC(p.year, p.month-1, p.day, p.hour, p.minute);
+  return {year:p.year, month:p.month, day:p.day, min:p.hour*60+p.minute, off:Math.round((asUTC - Math.floor(now/60000)*60000)/60000)};
+}
+function sunTimes(m){
+  var rad = Math.PI/180, doy = Math.floor((Date.UTC(m.year,m.month-1,m.day) - Date.UTC(m.year,0,0))/86400000);
+  var g = 2*Math.PI/365*(doy-1);
+  var eq = 229.18*(0.000075+0.001868*Math.cos(g)-0.032077*Math.sin(g)-0.014615*Math.cos(2*g)-0.040849*Math.sin(2*g));
+  var dec = 0.006918-0.399912*Math.cos(g)+0.070257*Math.sin(g)-0.006758*Math.cos(2*g)+0.000907*Math.sin(2*g)-0.002697*Math.cos(3*g)+0.00148*Math.sin(3*g);
+  var ha = Math.acos(Math.max(-1,Math.min(1,(Math.cos(90.833*rad)/(Math.cos(CFG.lat*rad)*Math.cos(dec)))-Math.tan(CFG.lat*rad)*Math.tan(dec))))/rad;
+  return {rise:720-4*(CFG.lon+ha)-eq+m.off, set:720-4*(CFG.lon-ha)-eq+m.off};
 }
 
-function FloodRiskGauge({data,mobile}){
-  const d=data;
-  const tidePct=d.waterLevel!=null?Math.min(1,d.waterLevel/FLOOD):0;
-  const tideScore=tidePct*40;
-  const humidScore=d.humidity>85?25:d.humidity>70?15:d.humidity>55?8:3;
-  const pressScore=d.pressure<1005?20:d.pressure<1010?14:d.pressure<1015?8:3;
-  const windScore=d.gust>30?15:d.gust>20?10:d.wind>15?6:2;
-  const s=Math.max(0,Math.min(100,Math.round(tideScore+humidScore+pressScore+windScore)));
-  const label=s>=75?"DANGER":s>=55?"TAKE ACTION":s>=35?"BE PREPARED":s>=18?"STAY ALERT":"LOOKING GOOD";
-  const col=s>=75?P.pink:s>=55?P.pinkSoft:s>=35?P.amber:s>=18?P.cyanSoft:P.green;
-  const desc=s>=75?"Flooding likely \u2014 avoid low areas":s>=55?"Flood conditions developing":s>=35?"Elevated risk \u2014 keep watching":s>=18?"Minor risk \u2014 normal conditions":"No flood concerns right now";
-  const W=200,H=115,cx=100,cy=100,r=72;
-  const ang=t=>Math.PI*(1-t/100);
-  const px=t=>(cx+r*Math.cos(ang(t))).toFixed(1);
-  const py=t=>(cy-r*Math.sin(ang(t))).toFixed(1);
-  const zones=[{f:0,t:20,c:P.green},{f:20,t:40,c:P.cyanSoft},{f:40,t:60,c:P.amber},{f:60,t:80,c:P.pinkSoft},{f:80,t:100,c:P.pink}];
-  const nr=r-18,nx=(cx+nr*Math.cos(ang(s))).toFixed(1),ny=(cy-nr*Math.sin(ang(s))).toFixed(1);
-  return e("div",{style:{background:P.panel,border:`1px solid ${P.border}`,borderRadius:6,padding:mobile?"16px":"20px",textAlign:"center"}},
-    e(SectionLabel,null,"Flood Risk"),
-    e("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",style:{maxWidth:mobile?170:210,display:"block",margin:"0 auto"}},
-      zones.map((z,i)=>e("path",{key:i,d:`M${px(z.f)},${py(z.f)} A${r},${r} 0 0,1 ${px(z.t)},${py(z.t)}`,fill:"none",stroke:z.c,strokeWidth:10,opacity:.2,strokeLinecap:"butt"})),
-      s>1?e("path",{d:`M${px(0)},${py(0)} A${r},${r} 0 ${s>50?1:0},1 ${px(s)},${py(s)}`,fill:"none",stroke:col,strokeWidth:10,strokeLinecap:"round"}):null,
-      e("line",{x1:cx,y1:cy,x2:nx,y2:ny,stroke:P.white,strokeWidth:2,strokeLinecap:"round"}),
-      e("circle",{cx,cy,r:4,fill:col}),
-      e("text",{x:25,y:H,fill:P.label,fontSize:7,fontFamily:FONT,textAnchor:"middle"},"LOW"),
-      e("text",{x:W-25,y:H,fill:P.label,fontSize:7,fontFamily:FONT,textAnchor:"middle"},"HIGH")),
-    e("div",{style:{fontFamily:FONT,fontSize:mobile?30:38,fontWeight:700,color:col,lineHeight:1,marginTop:0}},s),
-    e("div",{style:{fontFamily:FONT,fontSize:mobile?10:12,fontWeight:700,color:col,letterSpacing:2,marginTop:6}},label),
-    e("div",{style:{fontFamily:FONT,fontSize:mobile?9:10,color:P.textSoft,marginTop:8,lineHeight:1.6}},desc));
+/* ---------- RENDER ---------- */
+var COL = {"FLOODING NOW":"var(--pink)","FLOOD LIKELY":"var(--pink)","WATCH":"var(--amber)","LOW":"var(--green)"};
+
+function renderFeeds(){
+  $("feeds").innerHTML = FEEDS.map(function(f){
+    var s = S[f[0]], c, note;
+    if(!s){ c = "var(--label)"; note = "loading"; }
+    else if(s.live){ c = "var(--green)"; note = "live"; }
+    else if(s.data){ c = "var(--amber)"; note = "cached "+fmtTime(s.at); }
+    else { c = "var(--pink)"; note = "offline"; }
+    return '<span class="feed"><span class="dot" style="background:'+c+'"></span>'+f[1]+": "+note+"</span>";
+  }).join("");
+}
+function renderAlerts(){
+  var s = S.alerts, a = (s && s.data) || [];
+  if(a.length){
+    $("alerts").innerHTML = '<div class="alert" role="alert"><div class="at">RED ALERT</div>'+a.map(function(x){
+      return "<p><b>"+esc(x.event)+".</b> "+esc(x.headline)+"</p>"; }).join("")+"</div>";
+  } else if(s && s.live){
+    $("alerts").innerHTML = '<div class="stable"><span class="dot" style="background:var(--green)"></span>NO ACTIVE NWS ALERTS FOR MIAMI-DADE</div>';
+  } else { $("alerts").innerHTML = ""; }
+}
+function renderVerdict(D){
+  var el = $("verdict");
+  if(!D.level){
+    el.style.borderLeftColor = "var(--label)";
+    var missing = [];
+    if(!(S.pred && S.pred.data)) missing.push("tide predictions");
+    if(!D.thr) missing.push("the flood threshold");
+    el.innerHTML = '<div class="k">Flood outlook</div><div class="lvl" style="color:var(--label)">NO READING</div><p>Not enough data for a flood outlook right now'+(missing.length ? ": waiting on "+missing.join(" and ") : "")+". The page retries every 5 minutes.</p>";
+    return;
+  }
+  var c = COL[D.level], lines = [];
+  if(D.level === "FLOODING NOW") lines.push("Water is at "+ft(D.obs.v)+" ft, at or above the "+ft(D.thr.v)+" ft flood threshold.");
+  if(D.nextHigh && D.margin != null){
+    var s = "Next high tide is at "+fmtTime(D.nextHigh.t)+" (in "+rel(D.nextHigh.t-D.now)+"), predicted "+ft(D.nextHigh.v)+" ft";
+    if(D.adjusted) s += ". The water is running "+(D.surge>0?"+":"")+ft(D.surge)+" ft against prediction, so expect about "+ft(D.expected)+" ft";
+    s += ". That is "+ft(Math.abs(D.margin))+" ft "+(D.margin > 0 ? "below" : "above")+" the "+ft(D.thr.v)+" ft flood threshold.";
+    lines.push(s);
+  }
+  var extra = [];
+  if(D.popAtHigh != null) extra.push("Chance of rain around that tide: "+D.popAtHigh+"%.");
+  if(D.floodAlert) extra.push("A flood related alert is active.");
+  if(D.thr && D.thr.estimated) extra.push("NOAA's live threshold lookup was unavailable, so this uses NOAA's published high tide flooding level for this gauge.");
+  if(S.pred && !S.pred.live) extra.push("Tide predictions are cached from "+fmtTime(S.pred.at)+".");
+  if(!D.obs) extra.push("No live gauge reading, so this uses predictions only.");
+  el.style.borderLeftColor = c;
+  el.innerHTML = '<div class="k">Flood outlook</div><div class="lvl" style="color:'+c+'">'+D.level+"</div>"+
+    (lines.length ? "<p>"+lines.join(" ")+"</p>" : "")+(extra.length ? "<p>"+extra.join(" ")+"</p>" : "");
+}
+function stat(k, v, unit, n, color, extra){
+  return '<div class="stat"><div class="k">'+k+'</div><div class="v" style="color:'+(color||"var(--text)")+'">'+v+(unit?"<small>"+unit+"</small>":"")+'</div>'+(extra||"")+'<div class="n">'+(n||"&nbsp;")+"</div></div>";
+}
+function renderStats(D){
+  var thrNote = D.thr ? (D.thr.estimated ? "NOAA published level" : esc(D.thr.source)) : "";
+  var meter = "", wnote = D.obs ? (D.trend || "")+" · "+fmtTime(D.obs.t) : "gauge offline";
+  if(D.obs && D.thr){
+    var ratio = Math.max(0, D.obs.v / D.thr.v), mc = ratio >= 1 ? "var(--pink)" : ratio >= 0.75 ? "var(--amber)" : "var(--cyan)";
+    meter = '<div class="meter" title="Water level as a share of the flood threshold"><i style="width:'+Math.min(100,Math.round(ratio*100))+'%;background:'+mc+'"></i></div>';
+    wnote = Math.round(ratio*100)+"% of flood level · "+(D.trend || "")+" · "+fmtTime(D.obs.t);
+  }
+  $("tl-stats").innerHTML =
+    stat("Water level now", D.obs ? ft(D.obs.v) : "n/a", D.obs ? "ft" : "", wnote, null, meter) +
+    stat("Versus prediction", D.surge != null ? (D.surge>=0?"+":"")+ft(D.surge) : "n/a", D.surge != null ? "ft" : "", D.predNow != null ? "predicted "+ft(D.predNow)+" ft" : "", D.surge != null && D.surge >= 0.5 ? "var(--amber)" : null) +
+    stat("Next high tide", D.nextHigh ? fmtTime(D.nextHigh.t) : "n/a", "", D.nextHigh ? ft(D.nextHigh.v)+" ft, in "+rel(D.nextHigh.t-D.now) : "") +
+    stat("Flood threshold", D.thr ? ft(D.thr.v) : "n/a", D.thr ? "ft" : "", thrNote, "var(--pink)");
+  $("tl-src").textContent = "NOAA gauge "+CFG.tideStation+", "+CFG.tideName+" · feet above MLLW";
+}
+function renderChart(D){
+  var box = $("chart"), pred = S.pred && S.pred.data;
+  if(!pred){ box.innerHTML = '<div class="empty">Tide predictions are offline. Retrying every 5 minutes.</div>'; return; }
+  var W = Math.max(300, box.clientWidth || 900), small = W < 560, H = small ? 280 : 340;
+  var L = 40, R = 10, T = 26, rainH = 44, axisH = 22, B = rainH + axisH + 14;
+  var curve = pred.curve, wl = (S.wl && S.wl.data) || [], hourly = (S.hourly && S.hourly.data) || [];
+  var t0 = curve[0].t, t1 = curve[curve.length-1].t;
+  wl = wl.filter(function(p){ return p.t >= t0; });
+  var vals = curve.map(function(p){ return p.v; }).concat(wl.map(function(p){ return p.v; }));
+  if(D.thr) vals.push(D.thr.v);
+  var lo = Math.floor(Math.min.apply(null, vals) - 0.3), hi = Math.ceil(Math.max.apply(null, vals) + 0.3);
+  function x(t){ return L + (t-t0)/(t1-t0) * (W-L-R); }
+  function y(v){ return T + (hi-v)/(hi-lo) * (H-T-B); }
+  function path(pts){ return pts.map(function(p,i){ return (i?"L":"M")+x(p.t).toFixed(1)+","+y(p.v).toFixed(1); }).join(""); }
+  var o = '<svg viewBox="0 0 '+W+" "+H+'" height="'+H+'" role="img" aria-label="Tide and rain timeline">';
+  for(var v=lo; v<=hi; v++){
+    o += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#262a40" stroke-width="1"/>';
+    o += '<text x="'+(L-8)+'" y="'+(y(v)+4)+'" fill="#969bb9" font-size="11" text-anchor="end">'+v+"</text>";
+  }
+  o += '<text x="'+(L-8)+'" y="'+(T-8)+'" fill="#969bb9" font-size="11" text-anchor="end">ft</text>';
+  var rainTop = H - axisH - rainH, step = 3600000;
+  for(var t = Math.ceil(t0/step)*step; t <= t1; t += step){
+    var h = etHour(t);
+    if(h % 6) continue;
+    var lab = h === 0 ? fmtDay(t) : h === 12 ? "12p" : h < 12 ? h+"a" : (h-12)+"p";
+    o += '<line x1="'+x(t)+'" x2="'+x(t)+'" y1="'+T+'" y2="'+(H-axisH)+'" stroke="'+(h===0?"#3a3f5e":"#1b1e30")+'" stroke-width="1"/>';
+    o += '<text x="'+x(t)+'" y="'+(H-5)+'" fill="'+(h===0?"#eceefa":"#969bb9")+'" font-size="11" text-anchor="middle">'+lab+"</text>";
+  }
+  var bw = Math.max(1, x(t0+step) - x(t0) - 1);
+  hourly.forEach(function(p){
+    if(p.t < t0 || p.t + step > t1 || !p.pop) return;
+    var bh = Math.max(2, p.pop/100 * rainH), c = p.pop >= 60 ? "#ff3d7f" : p.pop >= 30 ? "#ffc857" : "#19d3ff";
+    o += '<rect x="'+x(p.t).toFixed(1)+'" y="'+(rainTop+rainH-bh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'" fill="'+c+'" opacity="'+(p.pop>=30?0.85:0.45)+'"><title>'+fmtTime(p.t)+": "+p.pop+"% chance of rain</title></rect>";
+  });
+  o += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(rainTop+rainH)+'" y2="'+(rainTop+rainH)+'" stroke="#262a40"/>';
+  o += '<text x="'+(L-8)+'" y="'+(rainTop+10)+'" fill="#969bb9" font-size="10" text-anchor="end">rain</text>';
+  if(D.thr){
+    o += '<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(D.thr.v)+'" y2="'+y(D.thr.v)+'" stroke="#ff3d7f" stroke-width="1.5" stroke-dasharray="6 4"/>';
+    o += '<text x="'+(W-R-4)+'" y="'+(y(D.thr.v)-6)+'" fill="#ff3d7f" font-size="11" font-weight="700" text-anchor="end">FLOOD '+ft(D.thr.v)+" ft</text>";
+  }
+  o += '<path d="'+path(curve)+"L"+x(t1)+","+y(lo)+"L"+x(t0)+","+y(lo)+'Z" fill="#19d3ff" opacity="0.07"/>';
+  o += '<path d="'+path(curve)+'" fill="none" stroke="#19d3ff" stroke-width="2"/>';
+  if(wl.length > 1) o += '<path d="'+path(wl)+'" fill="none" stroke="#eceefa" stroke-width="2.5" stroke-linejoin="round"/>';
+  pred.hilo.forEach(function(p){
+    if(p.t < t0 || p.t > t1) return;
+    var hiT = p.type === "H", px = Math.min(Math.max(x(p.t), L+34), W-R-34);
+    o += '<circle cx="'+x(p.t)+'" cy="'+y(p.v)+'" r="4" fill="#07080f" stroke="#19d3ff" stroke-width="2"/>';
+    o += '<text x="'+px+'" y="'+(hiT ? y(p.v)-10 : y(p.v)+18)+'" fill="#eceefa" stroke="#0e1019" stroke-width="4" paint-order="stroke" font-size="11" font-weight="700" text-anchor="middle">'+ft(p.v,1)+(small?"":" · "+fmtTime(p.t))+"</text>";
+  });
+  if(D.now >= t0 && D.now <= t1){
+    o += '<line x1="'+x(D.now)+'" x2="'+x(D.now)+'" y1="'+(T-4)+'" y2="'+(H-axisH)+'" stroke="#ffc857" stroke-width="1.5"/>';
+    o += '<text x="'+x(D.now)+'" y="'+(T-8)+'" fill="#ffc857" font-size="11" font-weight="700" text-anchor="middle">NOW</text>';
+    if(D.obs) o += '<circle cx="'+x(D.obs.t)+'" cy="'+y(D.obs.v)+'" r="4.5" fill="#eceefa"/>';
+  }
+  box.innerHTML = o + "</svg>";
+}
+function renderCond(D){
+  var s = S.obs, el = $("cond"), head = '<div class="phead"><h2>Conditions now</h2><span class="sub">';
+  if(!s || !s.data){ el.innerHTML = head+'</span></div><div class="empty">Weather observations are offline. Retrying every 5 minutes.</div>'; return; }
+  var d = s.data, rows = [];
+  function row(k, v){ rows.push('<div class="row"><span>'+k+"</span><span>"+v+"</span></div>"); }
+  if(d.feelsF != null && d.feelsF !== d.tempF) row("Feels like", d.feelsF+"°F");
+  if(D && D.pop6 != null) row("Rain chance, next 6 hours", D.pop6+"%");
+  if(d.windMph != null){
+    var w = d.windMph === 0 ? "Calm" : (d.windDeg != null ? '<svg class="arrow" width="14" height="14" viewBox="0 0 14 14" style="transform:rotate('+(d.windDeg+180)+'deg)" aria-hidden="true"><path d="M7 1 L12 8 H8.5 V13 H5.5 V8 H2 Z" fill="currentColor"/></svg>'+compass(d.windDeg)+" " : "")+d.windMph+" mph";
+    row("Wind", w);
+  }
+  if(d.gustMph != null) row("Gusts", d.gustMph+" mph");
+  if(d.pressMb != null) row("Pressure", d.pressMb.toFixed(1)+" mb"+(d.pressTrend ? ", "+d.pressTrend : ""));
+  if(d.humidity != null) row("Humidity", d.humidity+"%");
+  if(d.dewF != null) row("Dew point", d.dewF+"°F");
+  if(d.visMi != null) row("Visibility", d.visMi+" mi");
+  el.innerHTML = head+"Miami Intl Airport · "+fmtTime(d.time)+(s.live ? "" : " (cached)")+"</span></div>"+
+    '<div class="big">'+(d.tempF != null ? d.tempF : "n/a")+"<small>°F</small></div>"+
+    '<div style="color:var(--soft)">'+esc(d.desc)+"</div>"+
+    '<div class="rows">'+rows.join("")+"</div>";
+}
+function renderRadar(){
+  var el = $("radar");
+  el.innerHTML = '<img alt="NWS radar loop for South Florida" src="'+CFG.radar+"?t="+Math.floor(Date.now()/300000)+'">';
+  el.firstChild.onerror = function(){ el.innerHTML = '<div class="empty">Radar image is unavailable right now.</div>'; };
+}
+function renderTrop(){
+  var el = $("trop"), s = S.trop, head = '<div class="phead"><h2>Tropical recon</h2><span class="sub">NOAA National Hurricane Center, NWS alerts</span></div>';
+  if(!s || !s.data){ el.innerHTML = head+'<div class="empty">Tropical feeds are offline. Retrying every 5 minutes.</div>'; return; }
+  var o = s.data.outlook, al = s.data.alerts, mo = miamiNow(Date.now()).month, season = mo >= 6 && mo <= 11;
+  var age = o && o.issued ? Date.now() - o.issued : null, stale = age != null && age > 48*3600000;
+  var lvl, col, note;
+  if(al && al.length){ lvl = "ACTIVE ALERT"; col = "var(--pink)"; note = "A tropical alert is in effect somewhere in Florida."; }
+  else if(o && !stale && o.advisories){ lvl = "SYSTEM ACTIVE"; col = "var(--pink)"; note = "NHC is tracking a named system or issuing advisories."; }
+  else if(!season && (!o || stale)){ lvl = "OFF SEASON"; col = "var(--cyan)"; note = "Atlantic hurricane season runs June 1 to November 30. NHC publishes routine outlooks only in season."; }
+  else if(!o){ lvl = "NO OUTLOOK"; col = "var(--label)"; note = "The NHC outlook could not be loaded."; }
+  else if(stale){ lvl = "OUTLOOK STALE"; col = "var(--amber)"; note = "The latest NHC outlook is "+ago(age)+" old."; }
+  else if(o.maxPct != null && o.maxPct >= 40){ lvl = "WATCHING"; col = "var(--amber)"; note = "NHC gives an area up to "+o.maxPct+"% odds of formation within 7 days."; }
+  else if(o.areas > 0){ lvl = "MONITORING"; col = "var(--cyan)"; note = "NHC is monitoring "+o.areas+" area"+(o.areas>1?"s":"")+", none likely to form soon."; }
+  else { lvl = "QUIET"; col = "var(--green)"; note = "NHC expects no tropical cyclone formation in the next 7 days."; }
+  var cells = [
+    ["NHC outlook", o && o.issued ? (stale ? "Issued "+ago(age)+" ago" : "Issued "+fmtTime(o.issued)) : "n/a"],
+    ["Areas outlined", o ? (stale && !season ? "none issued" : o.areas) : "n/a"],
+    ["Top 7-day formation odds", o && !stale && o.maxPct != null ? o.maxPct+"%" : "n/a"],
+    ["Florida tropical alerts", al ? al.length : "n/a"]
+  ];
+  var grid = '<div class="stats" style="margin:14px 0 0">'+cells.map(function(c){ return '<div class="stat"><div class="k">'+c[0]+'</div><div class="v" style="font-size:17px">'+esc(c[1])+"</div></div>"; }).join("")+"</div>";
+  var alerts = al && al.length ? al.slice(0,3).map(function(a){ return '<div class="quote" style="border-color:var(--pink)"><b style="color:var(--pink)">'+esc(a.event)+".</b> "+esc(a.headline)+"</div>"; }).join("") : "";
+  var quote = o && !stale && o.excerpt ? '<div class="quote">'+esc(o.excerpt.slice(0,360))+(o.excerpt.length>360?"…":"")+"</div>" : "";
+  el.innerHTML = head+'<div class="trop-lvl" style="color:'+col+'">'+lvl+'</div><div style="color:var(--soft);margin-top:4px">'+esc(note)+"</div>"+grid+alerts+quote;
+}
+function renderTrend(){
+  var el = $("trend"), s = S.week, head = '<div class="phead"><h2>7-day water level</h2><span class="sub">Observed, '+esc(CFG.tideName)+"</span></div>";
+  if(!s || !s.data){ el.innerHTML = head+'<div class="empty">Seven day gauge history is offline. Retrying every 5 minutes.</div>'; return; }
+  var pts = s.data, t0 = pts[0].t, t1 = pts[pts.length-1].t, span = 48*3600000;
+  function mean(a){ return a.reduce(function(n,p){ return n+p.v; },0)/a.length; }
+  var early = pts.filter(function(p){ return p.t < t0+span; }), late = pts.filter(function(p){ return p.t > t1-span; });
+  var diff = early.length > 12 && late.length > 12 ? mean(late)-mean(early) : null;
+  var thr = S.thr, W = 520, H = 90, vals = pts.map(function(p){ return p.v; });
+  if(thr) vals.push(thr.v);
+  var lo = Math.min.apply(null, vals)-0.2, hi = Math.max.apply(null, vals)+0.2;
+  function x(t){ return (t-t0)/(t1-t0)*W; }
+  function y(v){ return H-(v-lo)/(hi-lo)*H; }
+  var d = pts.map(function(p,i){ return (i?"L":"M")+x(p.t).toFixed(1)+","+y(p.v).toFixed(1); }).join("");
+  var svg = '<svg viewBox="0 0 '+W+" "+H+'" role="img" aria-label="Seven day water level">';
+  if(thr && thr.v <= hi) svg += '<line x1="0" x2="'+W+'" y1="'+y(thr.v)+'" y2="'+y(thr.v)+'" stroke="#ff3d7f" stroke-width="1.2" stroke-dasharray="5 4"/><text x="'+(W-4)+'" y="'+(y(thr.v)-5)+'" fill="#ff3d7f" font-size="11" font-weight="700" text-anchor="end">FLOOD '+ft(thr.v)+"</text>";
+  svg += '<path d="'+d+'L'+W+","+H+"L0,"+H+'Z" fill="#19d3ff" opacity="0.08"/><path d="'+d+'" fill="none" stroke="#19d3ff" stroke-width="1.4"/></svg>';
+  var days = ""; for(var i=0;i<7;i++){ days += "<span>"+fmtDay(t0+i*86400000).toUpperCase()+"</span>"; }
+  var tr = diff == null ? "n/a" : diff > 0.15 ? "RISING" : diff < -0.15 ? "FALLING" : "STEADY";
+  var tc = tr === "RISING" ? "var(--amber)" : tr === "FALLING" ? "var(--green)" : "var(--cyan)";
+  var peak = Math.max.apply(null, pts.map(function(p){ return p.v; }));
+  el.innerHTML = head+'<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px"><span class="trop-lvl" style="color:'+tc+';font-size:20px">'+tr+'</span><span class="sub">'+(diff == null ? "" : "last 2 days average "+(diff>=0?"+":"")+ft(diff)+" ft vs first 2 days")+"</span></div>"+svg+
+    '<div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--label);margin-top:2px">'+days+"</div>"+
+    '<p class="sub" style="margin-top:10px">Peak this week '+ft(peak)+" ft"+(thr ? ", "+(peak >= thr.v ? "above" : ft(thr.v-peak)+" ft below")+" the flood threshold" : "")+(s.live ? "" : ". Cached from "+fmtTime(s.at))+".</p>";
+}
+function renderSun(now){
+  var m = miamiNow(now), s = sunTimes(m), len = s.set-s.rise, day = m.min >= s.rise && m.min <= s.set;
+  var pct = Math.max(0, Math.min(1, (m.min-s.rise)/len));
+  var mid, midLabel;
+  if(day){ mid = Math.floor((s.set-m.min)/60)+"h "+Math.round((s.set-m.min)%60)+"m"; midLabel = "Until sunset"; }
+  else { var toRise = m.min < s.rise ? s.rise-m.min : 1440-m.min+s.rise; mid = Math.floor(toRise/60)+"h "+Math.round(toRise%60)+"m"; midLabel = "Until sunrise"; }
+  $("sun").innerHTML = '<div class="phead"><h2>Daylight</h2><span class="sub">Downtown Miami, calculated</span></div>'+
+    '<div class="sun-track"><i style="width:'+(pct*100)+'%"></i>'+(day ? '<b style="left:'+(pct*100)+'%"></b>' : "<em>NIGHT</em>")+"</div>"+
+    '<div class="sun-row"><div>Sunrise<strong style="color:var(--amber)">'+clock12(s.rise)+'</strong></div><div style="text-align:center">'+midLabel+"<strong>"+mid+'</strong></div><div style="text-align:right">Sunset<strong style="color:var(--pink)">'+clock12(s.set)+"</strong></div></div>"+
+    '<p class="sub" style="margin-top:12px">Day length '+Math.floor(len/60)+"h "+Math.round(len%60)+"m.</p>";
+}
+function renderForecast(){
+  var s = S.daily;
+  if(!s || !s.data){ $("fc").innerHTML = '<div class="empty">Forecast is offline. Retrying every 5 minutes.</div>'; return; }
+  $("fc").innerHTML = s.data.map(function(p){
+    var c = p.pop >= 60 ? "var(--pink)" : p.pop >= 30 ? "var(--amber)" : "var(--soft)";
+    return '<div class="day"><div class="n">'+esc(p.name)+'</div><div class="t">'+esc(p.temp)+"°"+esc(p.unit)+'</div><div class="d">'+esc(p.text)+'</div><div class="r" style="color:'+c+'">Rain '+p.pop+"%</div></div>";
+  }).join("");
+}
+function renderAll(){
+  var now = Date.now(), D = derive(now);
+  renderFeeds(); renderAlerts(); renderVerdict(D); renderStats(D); renderChart(D);
+  renderCond(D); renderTrop(); renderTrend(); renderSun(now); renderForecast();
+  $("foot").textContent = "Sources: National Weather Service and NOAA Tides and Currents. Refreshes every 5 minutes. Last check "+fmtTime(now)+".";
+}
+function tick(){
+  var n = new Date();
+  $("clock").textContent = n.toLocaleTimeString("en-US",{timeZone:CFG.tz,hour12:false});
+  $("date").textContent = n.toLocaleDateString("en-US",{timeZone:CFG.tz,weekday:"short",month:"short",day:"numeric",year:"numeric"})+" · Miami time";
+  if(n.getSeconds() === 0) renderSun(n.getTime());
 }
 
-function SunBar({now,mobile}){
-  const sun=sunCalc(now);
-  const nowMin=now.getHours()*60+now.getMinutes();
-  const dayLen=sun.set-sun.rise;
-  const pct=Math.max(0,Math.min(1,(nowMin-sun.rise)/dayLen));
-  const isDaytime=nowMin>=sun.rise&&nowMin<=sun.set;
-  const remain=isDaytime?Math.round(sun.set-nowMin):0;
-  const remainH=Math.floor(remain/60),remainM=remain%60;
-  const dayH=Math.floor(dayLen/60),dayM=Math.round(dayLen%60);
-  return e("div",{style:{background:P.panel,border:`1px solid ${P.border}`,borderRadius:6,padding:mobile?"16px":"20px"}},
-    e(SectionLabel,null,"Daylight"),
-    e("div",{style:{position:"relative",height:mobile?28:32,background:P.bg,borderRadius:16,border:`1px solid ${P.border}`,overflow:"hidden",margin:"8px 0"}},
-      e("div",{style:{position:"absolute",left:0,top:0,bottom:0,width:`${pct*100}%`,background:isDaytime?`linear-gradient(90deg,${P.amber}40,${P.amber}20)`:`${P.dim}15`,borderRadius:16,transition:"width 60s linear"}}),
-      isDaytime?e("div",{style:{position:"absolute",left:`${pct*100}%`,top:"50%",transform:"translate(-50%,-50%)",width:mobile?14:18,height:mobile?14:18,borderRadius:"50%",background:P.amber,boxShadow:`0 0 12px ${P.amber}88,0 0 24px ${P.amber}44`}}):null,
-      !isDaytime?e("div",{style:{position:"absolute",left:"50%",top:"50%",transform:"translate(-50%,-50%)",fontFamily:FONT,fontSize:mobile?8:9,color:P.textSoft,letterSpacing:2}},"NIGHTTIME"):null),
-    e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:10}},
-      e("div",{style:{textAlign:"left"}},
-        e("div",{style:{fontFamily:FONT,fontSize:7,color:P.label,letterSpacing:1}},"SUNRISE"),
-        e("div",{style:{fontFamily:FONT,fontSize:mobile?13:15,fontWeight:600,color:P.amber}},fmtMin(sun.rise))),
-      e("div",{style:{textAlign:"center"}},
-        e("div",{style:{fontFamily:FONT,fontSize:7,color:P.label,letterSpacing:1}},isDaytime?"REMAINING":"DAYLIGHT"),
-        e("div",{style:{fontFamily:FONT,fontSize:mobile?13:15,fontWeight:600,color:isDaytime?P.cyanSoft:P.textSoft}},isDaytime?`${remainH}h ${remainM}m`:`${dayH}h ${dayM}m`)),
-      e("div",{style:{textAlign:"right"}},
-        e("div",{style:{fontFamily:FONT,fontSize:7,color:P.label,letterSpacing:1}},"SUNSET"),
-        e("div",{style:{fontFamily:FONT,fontSize:mobile?13:15,fontWeight:600,color:P.pinkSoft}},fmtMin(sun.set)))));
+/* ---------- BOOT ---------- */
+function refresh(){
+  var jobs = [
+    run("obs",fetchObs), run("hourly",fetchHourly), run("daily",fetchDaily),
+    run("alerts",fetchAlerts), run("wl",fetchWL), run("pred",fetchPred),
+    run("week",fetchWeek), run("trop",fetchTrop),
+    fetchThreshold().then(function(t){ S.thr = t; })
+  ];
+  jobs.forEach(function(j){ j.then(renderAll); });
+  renderRadar();
+  return Promise.all(jobs);
 }
-
-function WeekTrend({levels,mobile}){
-  if(!levels||levels.length<24)return null;
-  const step=Math.max(1,Math.floor(levels.length/84));
-  const pts=[];for(let i=0;i<levels.length;i+=step)pts.push(levels[i]);
-  const vals=pts.map(p=>parseFloat(p.v)).filter(v=>!isNaN(v));
-  if(vals.length<10)return null;
-  const maxV=Math.max(...vals,FLOOD+.3),minV=Math.min(...vals,-0.2),range=maxV-minV||1;
-  const W=520,H=70;
-  const coords=vals.map((v,i)=>[(i/(vals.length-1))*W,H-((v-minV)/range)*H]);
-  const pathD=coords.map((p,i)=>`${i===0?"M":"L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
-  const areaD=`M0,${H} ${coords.map(p=>`L${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ")} L${W},${H} Z`;
-  const floodY=H-((FLOOD-minV)/range)*H;
-  const q=Math.floor(vals.length/4);
-  const first=vals.slice(0,q),last=vals.slice(-q);
-  const avgF=first.reduce((a,b)=>a+b,0)/first.length,avgL=last.reduce((a,b)=>a+b,0)/last.length;
-  const diff=avgL-avgF;
-  const trend=diff>0.15?"RISING":diff<-0.15?"FALLING":"STABLE";
-  const trendCol=trend==="RISING"?P.pinkSoft:trend==="FALLING"?P.green:P.cyanSoft;
-  const arrow=trend==="RISING"?"\u2191":trend==="FALLING"?"\u2193":"\u2192";
-  const firstDate=new Date(levels[0].t);
-  const dayLabels=[];for(let i=0;i<7;i++){const dd=new Date(firstDate);dd.setDate(dd.getDate()+i);dayLabels.push(dd.toLocaleDateString("en-US",{weekday:"short"}).toUpperCase().slice(0,3))}
-  return e("div",{style:{background:P.panel,border:`1px solid ${P.border}`,borderRadius:6,padding:mobile?"16px 14px":"20px 22px"}},
-    e(SectionLabel,null,"7-Day Water Level"),
-    e("div",{style:{display:"flex",alignItems:"center",gap:8,marginBottom:12}},
-      e("span",{style:{fontFamily:FONT,fontSize:mobile?18:22,fontWeight:700,color:trendCol}},arrow),
-      e("span",{style:{fontFamily:FONT,fontSize:mobile?11:12,fontWeight:600,color:trendCol,letterSpacing:1}},trend),
-      e("span",{style:{fontFamily:FONT,fontSize:9,color:P.textSoft}},diff>0?`+${diff.toFixed(2)} ft avg`:`${diff.toFixed(2)} ft avg`)),
-    e("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",style:{display:"block"}},
-      e("defs",null,e("linearGradient",{id:"wk-fill",x1:0,y1:0,x2:0,y2:1},
-        e("stop",{offset:"0%",stopColor:P.cyan,stopOpacity:.15}),e("stop",{offset:"100%",stopColor:P.cyan,stopOpacity:0}))),
-      e("line",{x1:0,y1:floodY,x2:W,y2:floodY,stroke:P.pink,strokeWidth:.7,strokeDasharray:"4,3",opacity:.5}),
-      e("text",{x:W-4,y:floodY-3,fill:P.pinkSoft,fontSize:7,fontFamily:FONT,textAnchor:"end",opacity:.7},"FLOOD"),
-      e("path",{d:areaD,fill:"url(#wk-fill)"}),
-      e("path",{d:pathD,fill:"none",stroke:P.cyan,strokeWidth:1.2})),
-    e("div",{style:{display:"flex",justifyContent:"space-between",fontFamily:FONT,fontSize:8,color:P.label,marginTop:3}},
-      dayLabels.map((l,i)=>e("span",{key:i},l))),
-    e("div",{style:{fontFamily:FONT,fontSize:mobile?9:10,color:P.textSoft,marginTop:10,lineHeight:1.6}},
-      trend==="RISING"?"Water levels are trending higher this week \u2014 stay alert for flood risk.":
-      trend==="FALLING"?"Water levels are dropping \u2014 flood risk decreasing.":
-      "Water levels are holding steady this week."));
+function boot(){
+  var ret = $("ret");
+  ret.href = CFG.returnUrl || "#";
+  ret.addEventListener("click", function(ev){
+    if(CFG.returnUrl) return;
+    ev.preventDefault();
+    if(history.length > 1) history.back();
+  });
+  tick(); setInterval(tick, 1000);
+  renderAll();
+  refresh();
+  setInterval(refresh, CFG.refreshMs);
+  var rz; window.addEventListener("resize", function(){ clearTimeout(rz); rz = setTimeout(renderAll, 150); });
 }
-
-function App(){
-  const w=useWidth(),mobile=w<640,tablet=w<860;
-  const[now,setNow]=useState(new Date());
-  const[data,setData]=useState(FALLBACK);
-  const[alerts,setAlerts]=useState([]);
-  const[live,setLive]=useState(false);
-  const[lastSync,setLastSync]=useState(null);
-  const[show,setShow]=useState(false);
-  const[weeklyLevels,setWeeklyLevels]=useState([]);
-
-  useEffect(()=>{setTimeout(()=>setShow(true),150)},[]);
-  useEffect(()=>{const t=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(t)},[]);
-
-  const fetchLive=useCallback(async()=>{
-    const hdr={"User-Agent":"(MIA-Intel,contact@mia.dev)"};
-    let got=false;const d={...FALLBACK};
-    const td=(()=>{const x=new Date();return`${x.getFullYear()}${String(x.getMonth()+1).padStart(2,"0")}${String(x.getDate()).padStart(2,"0")}`})();
-
-    try{const r=await fetch("https://api.weather.gov/stations/KMIA/observations/latest",{headers:hdr});
-      if(r.ok){const j=await r.json(),p=j.properties;
-        if(p?.temperature?.value!=null){d.temp=Math.round(p.temperature.value*9/5+32);got=true}
-        if(p?.relativeHumidity?.value!=null)d.humidity=Math.round(p.relativeHumidity.value);
-        if(p?.dewpoint?.value!=null)d.dewpoint=Math.round(p.dewpoint.value*9/5+32);
-        if(p?.barometricPressure?.value!=null){d.pressure=+(p.barometricPressure.value/100).toFixed(1);d.pressureIn=(p.barometricPressure.value/3386.39).toFixed(2)}
-        if(p?.windSpeed?.value!=null)d.wind=Math.round(p.windSpeed.value*.621371);
-        if(p?.windGust?.value!=null)d.gust=Math.round(p.windGust.value*.621371);
-        if(p?.windDirection?.value!=null)d.windDir=p.windDirection.value;
-        if(p?.visibility?.value!=null)d.visibility=+(p.visibility.value/1609.34).toFixed(1);
-        if(p?.heatIndex?.value!=null)d.heatIdx=Math.round(p.heatIndex.value*9/5+32);
-        if(p?.windChill?.value!=null)d.feelsLike=Math.round(p.windChill.value*9/5+32);
-        else if(p?.heatIndex?.value!=null)d.feelsLike=d.heatIdx;
-        if(p?.textDescription)d.desc=p.textDescription}}catch(e){}
-
-    try{const r=await fetch("https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?date=latest&station=8723170&product=water_level&datum=MLLW&units=english&time_zone=lst_ldt&format=json");
-      if(r.ok){const j=await r.json();if(j.data?.[0]){d.waterLevel=parseFloat(j.data[0].v);got=true}}}catch(e){}
-
-    try{const r=await fetch(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=${td}&range=24&station=8723170&product=predictions&datum=MLLW&units=english&time_zone=lst_ldt&format=json&interval=hilo`);
-      if(r.ok){const j=await r.json();if(j.predictions?.length)d.hilo=j.predictions}}catch(e){}
-
-    try{const r=await fetch(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=${td}&range=24&station=8723170&product=predictions&datum=MLLW&units=english&time_zone=lst_ldt&format=json&interval=h`);
-      if(r.ok){const j=await r.json();if(j.predictions?.length)d.hourly=j.predictions}}catch(e){}
-
-    try{const sd=(()=>{const x=new Date();x.setDate(x.getDate()-7);return`${x.getFullYear()}${String(x.getMonth()+1).padStart(2,"0")}${String(x.getDate()).padStart(2,"0")}`})();
-      const r=await fetch(`https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?begin_date=${sd}&range=168&station=8723170&product=water_level&datum=MLLW&units=english&time_zone=lst_ldt&format=json&interval=h`);
-      if(r.ok){const j=await r.json();if(j.data?.length)setWeeklyLevels(j.data)}}catch(e){}
-
-    try{const r=await fetch("https://api.weather.gov/alerts/active?zone=FLZ172",{headers:hdr});
-      if(r.ok){const j=await r.json();setAlerts((j.features||[]).map(f=>({event:f.properties?.event,headline:f.properties?.headline})))}}catch(e){}
-
-    try{const r=await fetch("https://api.weather.gov/gridpoints/MFL/75,53/forecast",{headers:hdr});
-      if(r.ok){const j=await r.json(),periods=j.properties?.periods;
-        if(periods?.length)d.forecast=periods.slice(0,6).map(p=>({name:p.name,temp:p.temperature,unit:p.temperatureUnit,short:p.shortForecast,wind:p.windSpeed,precip:p.probabilityOfPrecipitation?.value||0}))}}catch(e){}
-
-    setData(d);setLive(got);setLastSync(new Date());
-  },[]);
-
-  useEffect(()=>{fetchLive();const t=setInterval(fetchLive,300000);return()=>clearInterval(t)},[fetchLive]);
-
-  const d=data;
-  const precipRisk=d.humidity>85?"HIGH":d.humidity>65?"MODERATE":"LOW";
-  const precipCol=precipRisk==="HIGH"?P.pinkSoft:precipRisk==="MODERATE"?P.amber:P.cyanSoft;
-  const windDirStr=dirLabel(d.windDir);
-  const fade=(delay=0)=>({opacity:show?1:0,transform:show?"none":"translateY(10px)",transition:`opacity .5s ${delay}ms,transform .5s ${delay}ms`});
-
-  return e("div",{style:{maxWidth:960,margin:"0 auto",padding:mobile?"12px":"20px 16px",paddingBottom:48}},
-
-    // HEADER
-    e("div",{style:{...fade(0),borderBottom:`1px solid ${P.border}`,paddingBottom:14,marginBottom:14}},
-      mobile?
-        e("div",{style:{textAlign:"center"}},
-          e("h1",{style:{fontFamily:FONT,fontSize:15,fontWeight:800,letterSpacing:4,color:P.pink,margin:0}},"M.I.A. ",e("span",{style:{color:P.cyan}},"ENV INTEL")),
-          e("div",{style:{fontSize:18,fontWeight:700,color:P.cyan,letterSpacing:2,marginTop:8,fontVariantNumeric:"tabular-nums"}},now.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false})))
-      :
-        e("div",{style:{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16}},
-          e("h1",{style:{fontFamily:FONT,fontSize:18,fontWeight:800,letterSpacing:6,color:P.pink,margin:0}},"M.I.A. ",e("span",{style:{color:P.cyan}},"ENVIRONMENTAL INTEL")),
-          e("div",{style:{fontSize:20,fontWeight:700,color:P.cyan,letterSpacing:2,fontVariantNumeric:"tabular-nums"}},now.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}))),
-
-      e("div",{style:{marginTop:10,padding:mobile?"10px 12px":"10px 14px",borderLeft:`2px solid ${P.pink}44`,background:`${P.panel}cc`,borderRadius:"0 4px 4px 0",fontSize:mobile?9:10,color:P.textSoft,lineHeight:1.8,fontStyle:"italic"}},
-        "Monitoring rising tides and urban precipitation. Tracking Miami-Dade\u2019s living infrastructure to predict flooding before it hits the grid.")
-    ),
-
-    // FLOOD RISK + DAYLIGHT
-    e("div",{style:{...fade(100),display:"grid",gridTemplateColumns:mobile?"1fr":"1fr 1fr",gap:12,marginBottom:14}},
-      e(FloodRiskGauge,{data:d,mobile}),
-      e(SunBar,{now,mobile})),
-
-    // ALERTS
-    e("div",{style:fade(150)},
-      e(AlertBanner,{alerts}),
-      alerts.length===0&&lastSync?e("div",{style:{display:"flex",alignItems:"center",gap:8,padding:"9px 14px",background:`${P.green}0a`,border:`1px solid ${P.green}22`,borderRadius:4,marginBottom:14}},
-        e(Dot,{color:P.green,size:5}),
-        e("span",{style:{fontSize:9,color:P.green,letterSpacing:2}},"NO ACTIVE ALERTS — STATUS: STABLE")):null),
-
-    // PRIMARY
-    e("div",{style:fade(200)},
-      e(SectionLabel,null,"Conditions"),
-      e("div",{style:{display:"grid",gridTemplateColumns:mobile?"1fr 1fr":tablet?"repeat(2,1fr)":"repeat(4,1fr)",gap:mobile?8:10,marginBottom:16}},
-        e(MetricBox,{label:"TEMPERATURE",value:d.temp,unit:"°F",large:true,mobile,sub:`Feels ${d.feelsLike}°F · ${d.desc}`,color:P.white}),
-        e(MetricBox,{label:"PRESSURE",value:d.pressure,unit:"mb",large:true,mobile,sub:`${d.pressureIn} inHg`,color:P.cyanSoft}),
-        e(MetricBox,{label:"CURRENT TIDE",value:d.waterLevel?.toFixed(2),unit:"ft",large:true,mobile,sub:"MLLW · Stn 8723170",color:d.waterLevel>=FLOOD*.75?P.amber:P.cyanSoft}),
-        e(MetricBox,{label:"PRECIP RISK",value:precipRisk,unit:"",large:true,mobile,sub:`RH ${d.humidity}% · Dew ${d.dewpoint}°F`,color:precipCol}))),
-
-    // SECONDARY
-    e("div",{style:fade(300)},
-      e("div",{style:{display:"grid",gridTemplateColumns:mobile?"repeat(3,1fr)":tablet?"repeat(3,1fr)":"repeat(5,1fr)",gap:mobile?6:8,marginBottom:16}},
-        e(MetricBox,{label:"HUMIDITY",value:d.humidity,unit:"%",mobile,color:P.cyanSoft}),
-        e(MetricBox,{label:"DEW POINT",value:d.dewpoint,unit:"°F",mobile,color:P.cyanSoft}),
-        e(MetricBox,{label:"VISIBILITY",value:d.visibility,unit:"mi",mobile,color:P.cyanSoft}),
-        e(MetricBox,{label:"HEAT INDEX",value:d.heatIdx,unit:"°F",mobile,color:d.heatIdx>100?P.pinkSoft:P.cyanSoft}),
-        e(MetricBox,{label:"WIND GUST",value:d.gust,unit:"mph",mobile,color:d.gust>25?P.pinkSoft:P.cyanSoft}))),
-
-    // TIDE + WIND row
-    e("div",{style:{...fade(400),display:"grid",gridTemplateColumns:mobile?"1fr":"1fr 1fr",gap:12,marginBottom:16}},
-      // Left: Tide Gauge + Next Tides
-      e("div",{style:{background:P.panel,border:`1px solid ${P.border}`,borderRadius:6,padding:mobile?"16px 14px":"20px 22px"}},
-        e(SectionLabel,null,"Tide Gauge"),
-        e(TideGauge,{level:d.waterLevel,mobile}),
-        d.hilo.length>0?e("div",{style:{marginTop:16}},
-          e("div",{style:{fontSize:9,color:P.label,letterSpacing:2,marginBottom:8}},"NEXT TIDES"),
-          e("div",{style:{display:"flex",gap:6,flexWrap:"wrap"}},
-            d.hilo.slice(0,4).map((p,i)=>{
-              const hi=p.type==="H",t=new Date(p.t);
-              return e("div",{key:i,style:{background:P.bg,border:`1px solid ${hi?P.cyan:P.pink}33`,borderRadius:4,padding:mobile?"5px 8px":"6px 12px",textAlign:"center"}},
-                e("div",{style:{fontSize:mobile?11:13,fontWeight:700,color:hi?P.cyanSoft:P.pinkSoft}},parseFloat(p.v).toFixed(2)+"'"),
-                e("div",{style:{fontSize:7,color:P.textSoft,marginTop:2}},(hi?"HIGH":"LOW")+" · "+t.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",hour12:true})))}))):null),
-      // Right: Wind Panel
-      e("div",{style:{display:"flex",flexDirection:"column",gap:12}},
-        e(WindPanel,{deg:d.windDir,speed:d.wind,gust:d.gust,dir:windDirStr,mobile}),
-        // 24H Tide Curve below wind
-        e("div",{style:{background:P.panel,border:`1px solid ${P.border}`,borderRadius:6,padding:mobile?"14px":"18px 20px",flex:1}},
-          e("div",{style:{fontSize:9,color:P.label,letterSpacing:2,marginBottom:8}},"24H TIDE CURVE"),
-          e(TideCurve,{hourly:d.hourly,hilo:d.hilo})))),
-
-    // TROPICAL RECON
-    e("div",{style:{...fade(450),marginBottom:16}},
-      e(TropicalRecon,{mobile})),
-
-    // 7-DAY WATER TREND
-    weeklyLevels.length>0?e("div",{style:{...fade(500),marginBottom:16}},
-      e(WeekTrend,{levels:weeklyLevels,mobile})):null,
-
-    // FORECAST
-    e("div",{style:{...fade(550),marginBottom:24}},
-      e(SectionLabel,null,"Extended Forecast"),
-      e(ForecastRow,{items:d.forecast,mobile})),
-
-    // FOOTER
-    e("div",{style:{...fade(650),borderTop:`1px solid ${P.border}`,paddingTop:20,textAlign:"center"}},
-      e("button",{style:{background:"transparent",border:`1px solid ${P.border}`,borderRadius:4,padding:mobile?"12px 24px":"13px 36px",fontFamily:FONT,fontSize:mobile?9:10,fontWeight:600,color:P.cyanSoft,letterSpacing:3,cursor:"pointer",transition:"all .3s"},
-        onMouseEnter:ev=>{ev.currentTarget.style.borderColor=P.cyan;ev.currentTarget.style.boxShadow=`0 0 20px ${P.cyan}15`},
-        onMouseLeave:ev=>{ev.currentTarget.style.borderColor=P.border;ev.currentTarget.style.boxShadow="none"}},
-        "CLOSE FILE / RETURN TO STATION"),
-      e("div",{style:{fontSize:8,color:P.label,letterSpacing:2,marginTop:14,lineHeight:1.8}},
-e("span",{style:{color:P.pinkSoft}},        "M.I.A. INTELLIGENCE NETWORK")," — ENV MODULE v6.0",e("br"),
-        "MIAMI-DADE COUNTY · "+(live?"LIVE FEEDS":"BASELINE MODE")+" · 5 MIN REFRESH"))
-  );
-}
-
-ReactDOM.createRoot(document.getElementById("root")).render(e(App));
+if(typeof module === "undefined") boot();
 </script>
 </body>
 </html>
